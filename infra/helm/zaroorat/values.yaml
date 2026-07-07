@@ -1,0 +1,5 @@
+# Scaffold. One Deployment for app.main:app; workers as separate Deployments later.
+image:
+  repository: zaroorat/app
+  tag: "0.1.0"
+replicaCount: 1

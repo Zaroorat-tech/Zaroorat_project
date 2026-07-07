@@ -1,0 +1,11 @@
+[project]
+name = "zaroorat-shared"
+version = "0.1.0"
+description = "Shared Zaroorat lib: ZarooratError + ZRT catalog, event envelope, base HTTP client, observability, auth/request middleware."
+requires-python = ">=3.12"
+dependencies = ["fastapi", "pydantic>=2", "httpx", "structlog", "pyjwt[crypto]>=2.8", "prometheus-client"]
+[project.optional-dependencies]
+dev = ["pytest", "ruff", "mypy"]
+[tool.ruff]
+line-length = 100
+target-version = "py312"

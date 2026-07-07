@@ -1,0 +1,376 @@
+openapi: 3.0.0
+info:
+  title: Zaroorat API
+  version: 0.1.0
+  description: >
+    Zaroorat ride-hailing platform API. This spec covers the core MVP flows
+    (see 02_Product/MVP.md). Full per-domain narrative documentation lives in
+    the sibling .md files in this folder (Authentication.md, RideAPI.md,
+    DriverAPI.md, PaymentAPI.md, WalletAPI.md, NotificationAPI.md, AdminAPI.md,
+    CustomerAPI.md) — this file is the machine-readable contract and should be
+    kept in sync with them, expanding as each endpoint moves from "Draft v1"
+    narrative doc to implemented code.
+servers:
+  - url: https://api.zaroorat.app/v1
+    description: Production (planned)
+  - url: https://staging-api.zaroorat.app/v1
+    description: Staging
+
+tags:
+  - name: Auth
+  - name: Rides
+  - name: Drivers
+  - name: Payments
+  - name: Wallet
+  - name: Admin
+
+paths:
+  /auth/otp/request:
+    post:
+      tags: [Auth]
+      summary: Request OTP for login/registration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone_number]
+              properties:
+                phone_number: { type: string, example: "+91XXXXXXXXXX" }
+      responses:
+        "200":
+          description: OTP sent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  otp_request_id: { type: string, format: uuid }
+                  expires_in_seconds: { type: integer }
+
+  /auth/otp/verify:
+    post:
+      tags: [Auth]
+      summary: Verify OTP and issue tokens
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [otp_request_id, otp_code]
+              properties:
+                otp_request_id: { type: string, format: uuid }
+                otp_code: { type: string }
+      responses:
+        "200":
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthTokens"
+        "401":
+          $ref: "#/components/responses/Error"
+
+  /rides/estimate:
+    post:
+      tags: [Rides]
+      summary: Get an upfront fare estimate (BR-1)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RideEstimateRequest"
+      responses:
+        "200":
+          description: Fare estimate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FareEstimate"
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /rides:
+    post:
+      tags: [Rides]
+      summary: Confirm and create a ride
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RideEstimateRequest"
+      responses:
+        "201":
+          description: Ride created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ride"
+        "409":
+          $ref: "#/components/responses/Error"
+        "422":
+          $ref: "#/components/responses/Error"
+
+  /rides/{ride_id}:
+    get:
+      tags: [Rides]
+      summary: Get ride status
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/RideId"
+      responses:
+        "200":
+          description: Ride detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ride"
+
+  /rides/{ride_id}/cancel:
+    post:
+      tags: [Rides]
+      summary: Cancel a ride (rider-initiated; always recorded with cancellation_reason=rider, BR-88)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/RideId"
+      responses:
+        "200":
+          description: Ride cancelled
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ride_id: { type: string, format: uuid }
+                  status: { type: string, enum: [cancelled] }
+                  cancellation_reason: { type: string, enum: [rider] }
+        "409":
+          $ref: "#/components/responses/Error"
+
+  /rides/{ride_id}/status:
+    patch:
+      tags: [Rides]
+      summary: Driver-side trip status update (BR-56)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/RideId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [driver_arriving, driver_arrived, started, in_progress, completed] }
+      responses:
+        "200":
+          description: Status updated
+        "409":
+          $ref: "#/components/responses/Error"
+
+  /drivers/register:
+    post:
+      tags: [Drivers]
+      summary: Register a new driver
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone_number, ride_type]
+              properties:
+                phone_number: { type: string }
+                ride_type: { type: string, enum: [auto_rickshaw, sedan, suv] }
+                referring_union_id: { type: string, format: uuid, nullable: true }
+      responses:
+        "201":
+          description: Driver registered, status=pending
+
+  /drivers/{driver_id}/availability:
+    patch:
+      tags: [Drivers]
+      summary: Toggle driver online/offline
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: driver_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                is_available: { type: boolean }
+      responses:
+        "200":
+          description: Availability updated
+        "403":
+          $ref: "#/components/responses/Error"
+
+  /payments/{ride_id}/cash/confirm:
+    post:
+      tags: [Payments]
+      summary: Confirm cash payment for a ride (BR-6, BR-7)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/RideId"
+      responses:
+        "200":
+          description: Cash payment confirmed
+
+  /payments/{ride_id}/upi/initiate:
+    post:
+      tags: [Payments]
+      summary: Initiate UPI payment
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/RideId"
+      responses:
+        "200":
+          description: UPI intent created
+
+  /wallet/drivers/{driver_id}/ledger:
+    get:
+      tags: [Wallet]
+      summary: Driver commission ledger (append-only)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: driver_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Ledger entries
+
+  /admin/zones/{zone_id}/fare-floor:
+    put:
+      tags: [Admin]
+      summary: Set a zone fare floor (requires signed union agreement, BR-9)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: zone_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ride_type: { type: string }
+                fare_floor: { type: number, format: double }
+      responses:
+        "200":
+          description: Fare floor applied
+        "422":
+          description: ZRT-5001 — no signed/pilot union agreement on file
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    RideId:
+      name: ride_id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  schemas:
+    AuthTokens:
+      type: object
+      properties:
+        access_token: { type: string }
+        refresh_token: { type: string }
+        expires_in_seconds: { type: integer }
+        user:
+          type: object
+          properties:
+            id: { type: string, format: uuid }
+            role: { type: string, enum: [rider, driver, admin] }
+
+    RideEstimateRequest:
+      type: object
+      required: [pickup, dropoff, ride_type]
+      properties:
+        pickup:
+          type: object
+          properties: { lat: { type: number }, lng: { type: number } }
+        dropoff:
+          type: object
+          properties: { lat: { type: number }, lng: { type: number } }
+        ride_type: { type: string, enum: [auto_rickshaw, sedan, suv] }
+        fixed_fare_route_id: { type: string, format: uuid, nullable: true }
+
+    FareEstimate:
+      type: object
+      properties:
+        fare_estimate:
+          type: object
+          properties:
+            amount: { type: number, format: double }
+            currency: { type: string, example: INR }
+            floor_applied: { type: boolean }
+        zone_id: { type: string, format: uuid }
+        eta_minutes: { type: integer }
+
+    Ride:
+      type: object
+      properties:
+        ride_id: { type: string, format: uuid }
+        status:
+          type: string
+          description: BR-56 ride lifecycle
+          enum: [requested, searching, driver_assigned, driver_accepted, driver_arriving, driver_arrived, started, in_progress, completed, payment_completed, closed, cancelled]
+        cancellation_reason:
+          type: string
+          nullable: true
+          enum: [rider, driver, no_driver_found, timeout, payment_failed]
+        fare:
+          type: object
+          properties: { amount: { type: number, format: double } }
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string, example: "ZRT-1002" }
+            message: { type: string }
+            details: { type: object }
+            request_id: { type: string }
+
+  responses:
+    Error:
+      description: Standard error response — see ErrorCodes.md
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
