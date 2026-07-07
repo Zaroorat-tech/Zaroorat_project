@@ -1,6 +1,6 @@
 ﻿# Frontend Folder Structure
 
-> Status: Reviewed — 2026-07-02
+> Status: Reviewed — 2026-07-07
 
 Covers the Customer app and Driver app (both React Native, sharing a monorepo structure) — React Admin folder structure is called out separately at the end. Matches [09_Backend/FolderStructure.md](../09_Backend/FolderStructure.md) conventions where applicable, so engineers moving between frontend and backend see consistent patterns.
 
@@ -22,19 +22,58 @@ packages/
 
 ## Per-App Structure (Customer App / Driver App)
 
+*(revised 2026-07-07 — replaces the earlier flat `src/{screens,navigation,state,…}` sketch. The scaffolded app adopts a **modular-monolith** layout on **Expo Router** file-based routing; the original sketch predated that decision and no longer matched the code. See the "chore: scaffold modular-monolith structure" commit.)*
+
+Each React Native app has two top-level trees: the **Expo Router route tree** (`app/`, thin route files) and the **source tree** (`src/`, all real logic). Route files under `app/` must stay thin — they compose and re-export a screen from the owning module's `screens/`; feature logic never lives in `app/`.
+
 ```
 customer-app/
+  app/                      # Expo Router — file-based routes ONLY (thin; delegate to src/modules/*/screens)
+    index.tsx               #   entry route `/` — plays the logo intro, then replaces to /welcome
+    (auth)/                 #   route group: welcome, login, otp, permissions, onboarding
+    (app)/                  #   route group: tab layout + authenticated routes
+    modal/                  #   modal routes
+    _layout.tsx  +not-found.tsx   # _layout hosts app-wide providers + the OS→intro splash handoff
   src/
-    screens/           # One folder per screen (Screens.md), e.g. BookRide/, TripTracking/
-    navigation/         # Navigator config (Navigation.md)
-    components/         # App-specific components (not shared across apps)
-    hooks/              # Custom hooks (e.g., useRideBooking, useSOSQueue)
-    state/               # State management (StateManagement.md)
-    services/            # API client usage, wraps packages/api-client
-    offline/              # App-specific offline-queue wiring on top of packages/offline-sync
-    utils/
-  App.tsx
+    core/                   # Cross-cutting infrastructure, feature-agnostic — imported by every module
+      api/                  #   HTTP + React Query client (wraps packages/api-client)
+      network/  websocket/  auth/  storage/  config/  errors/  monitoring/  analytics/
+      localization/  permissions/  theme/  validation/  constants/  hooks/  types/  utils/
+    modules/                # One folder per feature (kebab-case) — see "Modules" below
+      <feature>/
+    shared/                 # Presentational, feature-agnostic UI + assets (no business logic)
+      ui/  components/  animations/  lottie/  icons/  images/  fonts/  assets/
+    tests/                  # Cross-module / app-level test setup
 ```
+
+**Do not create `src/app/`.** *(clarified 2026-07-07)* Expo Router treats `src/app/` as a routes root and, when it exists, **uses it instead of the top-level `app/`** — an empty `src/app/` silently shadows the entire real route tree (this happened in the initial scaffold and broke all routing). App-composition concerns (providers, the OS-splash → intro handoff, navigation config) live in the route tree itself — the root **`app/_layout.tsx`** — which is the idiomatic Expo Router home for them.
+
+### Modules
+
+Each `src/modules/<feature>/` is a self-contained vertical slice. A module owns its slice end-to-end and exposes its **public API through `index.ts`** — other modules import only from that barrel, never reach into a module's internals. Full folder set (create sub-folders **lazily**, only when a module actually uses them — an empty folder is a liability, not documentation):
+
+```
+modules/<feature>/
+  index.ts        # public API barrel — the ONLY entry point other modules may import
+  screens/        # feature screens (Expo Router routes re-export these)
+  components/      # feature-scoped components
+  hooks/          # feature-scoped hooks (use<Thing>)
+  store/          # Zustand slice — client state (was "state/" in the old sketch)
+  api/            # React Query queries/mutations for this feature
+  repository/     # data-access wrapping core/api
+  services/       # orchestration / business logic
+  dto/  mappers/  models/  types/   # wire DTOs → mappers → domain models/types
+  validation/     # input/schema validation
+  permissions/    # feature permission gating
+  constants/  utils/  analytics/    # feature-scoped helpers
+  tests/          # feature tests
+```
+
+**State ownership (replaces the old `state/` folder):** client/UI state lives in each module's `store/` (Zustand); server state lives in each module's `api/` (React Query); truly global client state lives in `core/`. See [StateManagement.md](StateManagement.md).
+
+**Offline behavior (replaces the old `offline/` folder):** app-specific offline-queue wiring lives in `core/network` + `core/storage` on top of `packages/offline-sync` (ADR-004, NFR-6) — it is cross-cutting infrastructure, not a feature.
+
+**Module boundaries — avoid overlap:** because features can blur together, keep these boundaries explicit so the same logic does not land in two modules — the ride lifecycle (BR-56 11-state machine) is split `booking` (pre-ride request/quote) → `trip` (active ride) → `ride-history` (completed rides); money is split `wallet` (balance/top-up) vs `payment` (methods/checkout); place logic is `map` (rendering) vs `search`/`addresses` (place lookup/saved places). Shared logic between two modules goes to `core/` or `shared/`, never copied.
 
 ## React Admin (admin-console) Structure
 
@@ -58,12 +97,14 @@ admin-console/
 
 ## Naming Conventions
 
-- Screens: PascalCase folder matching the screen name (`BookRide/`, `TripTracking/`), containing `index.tsx` + colocated styles/tests.
-- Shared components in `packages/ui-kit`: PascalCase, one component per file, matching [Components.md](Components.md) naming.
+- Modules: kebab-case folder under `src/modules/` (`ride-history/`, `booking/`), each exposing a public `index.ts` barrel. **Plural vs singular:** a module is **plural** only when its domain is a set the user accumulates (`addresses`, `rewards`, `settings`, `notifications`); single-domain or process features are **singular** (`booking`, `payment`, `map`, `search`, `authentication`). A module's name must match its Expo Router route segment exactly.
+- Routes (`app/`): Expo Router file-based — lowercase route files (`login.tsx`, `otp.tsx`) and route groups in parentheses (`(auth)/`, `(app)/`). Route files stay thin and re-export a module screen.
+- Screen components (`modules/<feature>/screens/`): PascalCase file/folder matching the screen name (`BookRideScreen`, `TripTrackingScreen`), containing the component + colocated styles/tests.
+- Shared components in `packages/ui-kit` and `src/shared/ui`: PascalCase, one component per file, matching [Components.md](Components.md) naming.
 - Hooks: `use<Thing>` per React convention.
 
 ## Related
 
 - [Navigation.md](Navigation.md) — how screens connect
-- [StateManagement.md](StateManagement.md) — what lives in `state/`
+- [StateManagement.md](StateManagement.md) — what lives in module `store/` (Zustand) vs `api/` (React Query)
 - [09_Backend/FolderStructure.md](../09_Backend/FolderStructure.md) — backend equivalent

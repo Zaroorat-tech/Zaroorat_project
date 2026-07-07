@@ -1,0 +1,29 @@
+# Happy-path auth journey: phone → OTP → location permission.
+# Run: maestro test .maestro/auth-login.yaml
+#
+# NOTE: set `appId` to the built app's applicationId / bundleIdentifier.
+# It isn't in app.json yet — add `android.package` + `ios.bundleIdentifier`
+# and mirror the value here. Mock OTP is 123456 (see auth.mock.ts).
+appId: com.zaroorat.customerapp
+---
+- launchApp:
+    clearState: true
+
+# ── Phone screen ─────────────────────────────────────────────
+- assertVisible: "What's your number?"
+- tapOn: "Enter mobile number"
+- inputText: "6005774525"
+# The screen auto-advances at 10 digits; tap Continue as a fallback.
+- runFlow:
+    when:
+      visible: "Continue"
+    commands:
+      - tapOn: "Continue"
+
+# ── OTP screen ───────────────────────────────────────────────
+- assertVisible: "Enter verification code"
+- assertVisible: "+91 6005774525"
+- inputText: "123456"
+
+# ── Auto-verify routes to the location permission step ───────
+- assertVisible: "Know where you are"

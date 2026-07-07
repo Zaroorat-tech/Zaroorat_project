@@ -1,0 +1,12 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: #ffffff;
+    --foreground: #11181C;
+    --primary: #1F2B6D;
+    --secondary: #ffffff;
+  }
+}

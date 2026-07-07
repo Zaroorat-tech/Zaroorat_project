@@ -1,0 +1,21 @@
+# Negative path: a wrong OTP shows an error and keeps the user on the OTP screen.
+# Run: maestro test .maestro/auth-invalid-otp.yaml
+appId: com.zaroorat.customerapp
+---
+- launchApp:
+    clearState: true
+
+- tapOn: "Enter mobile number"
+- inputText: "6005774525"
+- runFlow:
+    when:
+      visible: "Continue"
+    commands:
+      - tapOn: "Continue"
+
+- assertVisible: "Enter verification code"
+- inputText: "000000"
+
+# Auto-verify fails → error is shown, still on the OTP screen.
+- assertVisible: "Invalid OTP"
+- assertVisible: "Enter verification code"

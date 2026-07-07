@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "Zaroorat",
+    "slug": "customer-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/Only-Infinity-Icon-Final-Files-01.png",
+    "scheme": "customerapp",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "icon": "./assets/images/apple-icon.png"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#1F2B6D",
+        "foregroundImage": "./assets/images/Only-Infinity-Icon-Final-Files-01.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/images/Only-Infinity-Icon-Final-Files-01.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#1F2B6D",
+          "image": "./assets/intro/zaroorat-infinity.png",
+          "imageWidth": 200
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
