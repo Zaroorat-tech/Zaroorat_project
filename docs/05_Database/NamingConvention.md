@@ -2,7 +2,7 @@
 
 > Status: Reviewed — 2026-07-02
 
-Conventions all 12 service schemas (see [04_Architecture/Microservices.md](../04_Architecture/Microservices.md)) must follow, so any engineer can read any service's schema without relearning conventions per service.
+Conventions all 12 module schemas (see [04_Architecture/Microservices.md](../04_Architecture/Microservices.md); the boundaries are kept as modules under [ADR-010](../04_Architecture/ArchitectureDecisionRecord.md#adr-010-ship-as-a-modular-monolith-at-mvp-extractable-to-the-12-services-later)) must follow, so any engineer can read any module's schema without relearning conventions per module.
 
 ## General Rules
 

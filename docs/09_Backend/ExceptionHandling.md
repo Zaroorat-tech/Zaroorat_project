@@ -2,7 +2,7 @@
 
 > Status: Reviewed — 2026-07-02
 
-How backend exceptions map to the API error contract in [06_APIs/ErrorCodes.md](../06_APIs/ErrorCodes.md), applied consistently across all 12 services.
+How backend exceptions map to the API error contract in [06_APIs/ErrorCodes.md](../06_APIs/ErrorCodes.md), applied consistently across all 12 modules (the service boundaries kept as modules under [ADR-010](../04_Architecture/ArchitectureDecisionRecord.md#adr-010-ship-as-a-modular-monolith-at-mvp-extractable-to-the-12-services-later)).
 
 ## Exception Hierarchy
 

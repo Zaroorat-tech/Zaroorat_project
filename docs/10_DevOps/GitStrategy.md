@@ -18,7 +18,7 @@ No separate `develop` branch — `main` is kept deployable at all times via CI g
 
 ## Commit Conventions
 
-Conventional Commits format (`feat:`, `fix:`, `chore:`, `docs:`) — enables automated changelog generation and makes it easy to scan history for the kind of change, especially relevant across 12 services where a reviewer needs to quickly understand blast radius.
+Conventional Commits format (`feat:`, `fix:`, `chore:`, `docs:`) — enables automated changelog generation and makes it easy to scan history for the kind of change, especially relevant across the 12 module boundaries where a reviewer needs to quickly understand blast radius.
 
 ## PR Requirements
 

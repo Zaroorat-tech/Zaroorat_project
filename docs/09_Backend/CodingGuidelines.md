@@ -2,7 +2,7 @@
 
 > Status: Reviewed — 2026-07-02
 
-Style and discipline conventions across all 12 FastAPI services, tying together [FolderStructure.md](FolderStructure.md), [ServiceArchitecture.md](ServiceArchitecture.md), [RepositoryPattern.md](RepositoryPattern.md), [DatabaseAccess.md](DatabaseAccess.md), [DependencyInjection.md](DependencyInjection.md), and [ExceptionHandling.md](ExceptionHandling.md) into a single set of expectations.
+Style and discipline conventions across all backend modules — the 12 service boundaries kept as modules under [ADR-010](../04_Architecture/ArchitectureDecisionRecord.md#adr-010-ship-as-a-modular-monolith-at-mvp-extractable-to-the-12-services-later) — tying together [FolderStructure.md](FolderStructure.md), [ServiceArchitecture.md](ServiceArchitecture.md), [RepositoryPattern.md](RepositoryPattern.md), [DatabaseAccess.md](DatabaseAccess.md), [DependencyInjection.md](DependencyInjection.md), and [ExceptionHandling.md](ExceptionHandling.md) into a single set of expectations.
 
 ## Language & Tooling
 
