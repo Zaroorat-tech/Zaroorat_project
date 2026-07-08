@@ -61,7 +61,7 @@ Truly shared code — `ZarooratError` and the ZRT error catalog ([ExceptionHandl
 
 ## MVP Layout — Modular Monolith (ADR-010)
 
-*(added 2026-07-09)* What is built today: **one FastAPI app** (`app/`) with **one module per bounded context** under `app/modules/`. The 11 module names are exactly the 11 service boundaries + `app/admin/` ([ArchitectureDecisionRecord.md](../04_Architecture/ArchitectureDecisionRecord.md#adr-010-ship-as-a-modular-monolith-at-mvp-extractable-to-the-12-services-later)). Each module is a **flat set of files** (not the nested folders of a standalone service) — one file per layer, split into a folder only when it genuinely outgrows a file.
+*(added 2026-07-09; modules expanded to per-layer folders 2026-07-09)* What is built today: **one FastAPI app** (`app/`) with **one module per bounded context** under `app/modules/`. The 11 module names are exactly the 11 service boundaries + `app/admin/` ([ArchitectureDecisionRecord.md](../04_Architecture/ArchitectureDecisionRecord.md#adr-010-ship-as-a-modular-monolith-at-mvp-extractable-to-the-12-services-later)). Each module carries the **full per-layer folder layout below, identical across all 11 modules**, so any engineer navigates any module without relearning it. The layout is deliberately a **superset** of the per-service `services/` internals — it splits business logic into `application/` (orchestration) + `domain/` (pure rules) and makes `mapper/`, `validators/`, `permissions/` explicit — so extraction to a standalone service is a *lift, not a reshape*: the module's folders move out intact, `public.py` callers become HTTP clients, and the in-process dispatcher becomes Kafka.
 
 ```
 app/
@@ -77,35 +77,60 @@ app/
   modules/
     <name>/                # one per bounded context: identity, driver, partner, geography,
                            #   location, ride, pricing, payments, safety, notification, support
-      router.py            # api/     layer — thin, no business logic
-      service.py           # services/ layer — business logic & orchestration
-      repository.py        # repositories/ layer — data access, its own schema only
-      models.py            # models/  layer — ORM, matching 05_Database/Schema.md
-      schemas.py           # schemas/ layer — request/response DTOs
-      enums.py             # enums/   layer — authoritative domain enums (e.g. BR-56 lifecycle)
-      events.py            # events/  layer — this module's event payloads + publish/consume
+      api/                 # thin HTTP layer — no business logic
+        router.py          #   endpoints, mounted under /api/v1 via app.api.v1
+        dependencies.py    #   route-scoped FastAPI dependencies
+      application/         # use-case orchestration, transactions, event publishing
+        <name>_service.py
+      domain/              # pure business rules — no I/O, no framework imports
+        entities.py
+        value_objects.py
+        services.py        #   domain services
+      repository/          # data access — this module's schema only
+        <name>_repository.py
+      models/              # SQLAlchemy ORM, matching 05_Database/Schema.md
+        <name>_model.py
+      schemas/             # Pydantic DTOs, matching 06_APIs
+        request.py
+        response.py
+        internal.py        #   internal/cross-layer — never exposed over HTTP
+      mapper/              # ORM <-> domain <-> DTO conversions
+        <name>_mapper.py
+      validators/          # request/domain validation rules
+        <name>_validator.py
+      permissions/         # authorization checks for this module's actions
+        <name>_permission.py
+      events/              # domain event payloads + publish/consume (transactional outbox)
+      tasks/               # background workers + scheduled jobs (in-process dispatcher at MVP)
+      tests/               # this module's unit/integration tests
+      enums.py             # authoritative domain enums (e.g. BR-56 ride lifecycle)
+      constants.py         # module-local constants
+      exceptions.py        # module-local exceptions (map to ZRT codes)
       public.py            # the ONLY surface other modules may import (the extraction seam)
-      workers.py           # workers/ layer — long-running consumers (only where needed: location, ride, safety, notification)
-      jobs.py              # jobs/    layer — scheduled jobs (only where needed: ride, payments)
+      README.md            # module overview + layer map
+      FLOW.md              # the module's primary request/event flow
 tests/                     # unit/ · integration/ · contract/  (repo-level, not per-module)
 alembic/                   # migrations (05_Database/MigrationStrategy.md)
 libs/zaroorat_shared/      # the versioned shared package (errors, envelope, clients, middleware, utils)
 ```
 
-**Layer mapping (extraction target → monolith).** The per-service folders collapse to one file each; nothing is dropped:
+**Layer mapping (monolith module → extraction target).** Each module folder maps to the standalone-service layer it becomes on extraction; nothing is dropped:
 
-| Per-Service Layout | Monolith today |
+| Monolith module (`app/modules/<name>/`) | Per-Service Layout |
 |---|---|
-| `app/api/v1/rides.py` | `app/api/v1/` aggregator + each module's `router.py` |
-| `services/`, `repositories/`, `models/`, `enums/`, `jobs/`, `workers/` | one file per layer inside `app/modules/<name>/` |
-| `schemas/api/` + `schemas/events/` | `schemas.py` + `events.py` |
-| `clients/` (outbound HTTP to other services) | each module's `public.py` **in-process facade** — extraction swaps the caller for an HTTP client |
-| `events/` publishers/consumers/`outbox.py` | `app/events/` (shared in-process dispatcher + outbox relay) + module `events.py` |
-| `middleware/` | `libs/zaroorat_shared/middleware/` (reused unchanged) |
-| `core/` | `app/core/` (single set, not per-module) |
-| per-service `tests/`, `alembic/`, `main.py` | one repo-level `tests/`, `alembic/`, and `app/main.py` |
+| `api/router.py` + `api/dependencies.py` | `api/v1/<resource>.py` (composed via `app/api/v1/` today) |
+| `application/` + `domain/` | `services/` (orchestration + pure rules, kept split) |
+| `repository/`, `models/`, `enums.py` | `repositories/`, `models/`, `enums/` |
+| `schemas/` (request/response/internal) + `events/` | `schemas/api/` + `schemas/events/` |
+| `mapper/`, `validators/`, `permissions/` | carried in as-is (module-level detail the per-service sketch elided) |
+| `tasks/` | `workers/` + `jobs/` |
+| `public.py` **in-process facade** | `clients/` (extraction swaps the caller for an HTTP client) |
+| module `events/` + shared `app/events/` (dispatcher + outbox relay) | `events/` publishers/consumers/`outbox.py` |
+| `libs/zaroorat_shared/middleware/` | `middleware/` (reused unchanged) |
+| `app/core/` (single set) | per-service `core/` |
+| module `tests/` + repo-level `tests/` (contract), one `alembic/`, one `app/main.py` | per-service `tests/`, `alembic/`, `main.py` |
 
-The layer **responsibilities and import rules below apply unchanged** — a module's `service.py` still never touches another module's `repository.py`/`models.py`; the only legal cross-module path is `public.py`, which is the monolith's stand-in for the `clients/` boundary.
+The layer **responsibilities and import rules below apply unchanged** — a module's `application/`/`domain/` code still never touches another module's `repository/`/`models/`; the only legal cross-module path is `public.py`, which is the monolith's stand-in for the `clients/` boundary.
 
 ## Why This Structure
 

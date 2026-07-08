@@ -9,7 +9,7 @@ edit to existing routes.
 Register each module's router here as it is built, one task at a time
 (docs/specs/BUILD-ROADMAP.md), e.g.:
 
-    from app.modules.ride.router import router as ride_router
+    from app.modules.ride.api.router import router as ride_router
     api_v1.include_router(ride_router)
 """
 

@@ -5,7 +5,7 @@ via the versioned aggregator (app/api/v1/, per docs/09_Backend/FolderStructure.m
 as each module is built, one task at a time (docs/specs/BUILD-ROADMAP.md). You
 register routers in app/api/v1/__init__.py, not here:
 
-    from app.modules.ride.router import router as ride_router
+    from app.modules.ride.api.router import router as ride_router
     api_v1.include_router(ride_router)
 
 Keep this the ONLY app factory; every module composes into it. /health stays
