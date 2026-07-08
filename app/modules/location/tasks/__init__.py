@@ -1,5 +1,5 @@
-"""location · tasks — background workers & scheduled jobs (in-process dispatcher at MVP).
+"""location · tasks — background workers & scheduled jobs.
 
-Scaffold only — NO business logic yet. Build one task at a time from
-docs/specs/BUILD-ROADMAP.md. Layer rules: docs/09_Backend/FolderStructure.md.
+location has no scheduled jobs (its hot path is real-time ingest, not batch).
+Scaffold only — see docs/09_Backend/BackgroundJobs.md.
 """

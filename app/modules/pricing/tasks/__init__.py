@@ -1,5 +1,5 @@
-"""pricing · tasks — background workers & scheduled jobs (in-process dispatcher at MVP).
+"""pricing · tasks — background workers & scheduled jobs.
 
-Scaffold only — NO business logic yet. Build one task at a time from
-docs/specs/BUILD-ROADMAP.md. Layer rules: docs/09_Backend/FolderStructure.md.
+pricing has no scheduled jobs.
+Scaffold only — see docs/09_Backend/BackgroundJobs.md.
 """
