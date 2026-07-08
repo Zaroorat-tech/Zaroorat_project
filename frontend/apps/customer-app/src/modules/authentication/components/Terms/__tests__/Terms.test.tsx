@@ -6,13 +6,13 @@ import { Terms } from '../Terms';
 describe('<Terms />', () => {
   it('renders both links', async () => {
     await render(<Terms />);
-    expect(screen.getByText('Terms & Conditions')).toBeTruthy();
+    expect(screen.getByText('Terms')).toBeTruthy();
     expect(screen.getByText('Privacy Policy')).toBeTruthy();
   });
 
   it('opens the Terms URL', async () => {
     await render(<Terms />);
-    fireEvent.press(screen.getByText('Terms & Conditions'));
+    fireEvent.press(screen.getByText('Terms'));
     expect(WebBrowser.openBrowserAsync).toHaveBeenCalledWith('https://zaroorat.com/terms');
   });
 

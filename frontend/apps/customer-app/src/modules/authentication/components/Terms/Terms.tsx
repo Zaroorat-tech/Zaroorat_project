@@ -14,7 +14,7 @@ export function Terms() {
   return (
     <View className="w-full mt-6 px-2">
       <Text variant="caption" color="secondary" align="center">
-        By continuing, you confirm that you are 18 years of age and agree to the{' '}
+        By continuing, you agree to our{' '}
         <Text
           variant="caption"
           color="brand"
@@ -22,9 +22,9 @@ export function Terms() {
           onPress={() => open(TERMS_URL)}
           suppressHighlighting
         >
-          Terms &amp; Conditions
+          Terms
         </Text>{' '}
-        and{' '}
+        &amp;{' '}
         <Text
           variant="caption"
           color="brand"
@@ -34,6 +34,7 @@ export function Terms() {
         >
           Privacy Policy
         </Text>
+        .
       </Text>
     </View>
   );

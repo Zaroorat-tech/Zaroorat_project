@@ -52,6 +52,7 @@ jest.mock('react-native-reanimated', () => {
     default: Animated,
     ...Animated,
     useSharedValue: (v) => ({ value: v }),
+    useAnimatedKeyboard: () => ({ height: { value: 0 }, state: { value: 0 } }),
     useAnimatedStyle: (fn) => {
       try {
         return fn();
@@ -98,6 +99,17 @@ jest.mock('react-native-safe-area-context', () => {
     SafeAreaFrameContext: React.createContext(frame),
   };
 });
+
+// ── Keyboard controller: inert passthrough + zero keyboard height ────────────
+jest.mock('react-native-keyboard-controller', () => ({
+  __esModule: true,
+  KeyboardProvider: ({ children }) => children,
+  KeyboardStickyView: ({ children }) => children,
+  KeyboardAvoidingView: ({ children }) => children,
+  useReanimatedKeyboardAnimation: () => ({ height: { value: 0 }, progress: { value: 0 } }),
+  useKeyboardHandler: () => {},
+  KeyboardController: { dismiss: jest.fn(), setInputMode: jest.fn() },
+}));
 
 // ── Expo modules ─────────────────────────────────────────────────────────────
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(() => Promise.resolve()) }));

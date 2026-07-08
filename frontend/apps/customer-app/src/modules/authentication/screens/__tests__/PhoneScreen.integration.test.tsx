@@ -14,7 +14,7 @@ describe('PhoneScreen (integration)', () => {
     const button = screen.getByRole('button', { name: 'Continue' });
     expect(button.props.accessibilityState).toMatchObject({ disabled: true });
 
-    fireEvent.changeText(screen.getByPlaceholderText('Enter mobile number'), '60057');
+    fireEvent.changeText(screen.getByPlaceholderText('Mobile number'), '60057');
     expect(screen.getByRole('button', { name: 'Continue' }).props.accessibilityState).toMatchObject(
       { disabled: true },
     );
@@ -22,7 +22,7 @@ describe('PhoneScreen (integration)', () => {
 
   it('enables Continue and auto-advances to the OTP screen after 10 digits', async () => {
     await render(<PhoneScreen />);
-    fireEvent.changeText(screen.getByPlaceholderText('Enter mobile number'), '6005774525');
+    fireEvent.changeText(screen.getByPlaceholderText('Mobile number'), '6005774525');
 
     // Enabled once the form state flushes to 10 digits.
     await waitFor(() =>

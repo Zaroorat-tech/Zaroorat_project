@@ -1,67 +1,56 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  View,
-  TextInput,
-  Keyboard,
-  Pressable,
-} from 'react-native';
+import { View, Image, TextInput, TouchableOpacity, Keyboard } from 'react-native';
 import { useWatch } from 'react-hook-form';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import Animated, { FadeInUp } from 'react-native-reanimated';
+import { useRouter } from 'expo-router';
+import Animated, { FadeInDown, useAnimatedStyle } from 'react-native-reanimated';
+import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import { Text } from '../../../shared/ui';
 import { Form, FormField } from '../../../shared/ui/Form';
 import { theme } from '../../../core/theme';
-import {
-  PhoneHeader,
-  PhoneInput,
-  Terms,
-  ContinueButton,
-  CountryPicker,
-} from '../components';
+import { PhoneInput, Terms, ContinueButton, CountryPicker } from '../components';
 import { usePhoneForm } from '../hooks/usePhoneForm';
 
+const WORDMARK = require('../../../../assets/intro/zaroorat-wordmark-navy.png');
 const AUTO_ADVANCE_MS = 400;
 
 export function PhoneScreen() {
-  const [countryPickerVisible, setCountryPickerVisible] = useState(false);
-  const { methods, onSubmit, isSubmitting } = usePhoneForm();
-  const inputRef = useRef<TextInput>(null);
+  const router = useRouter();
   const insets = useSafeAreaInsets();
+  const [countryPickerVisible, setCountryPickerVisible] = useState(false);
+  const { methods, onSubmit, isSubmitting, apiError } = usePhoneForm();
+  const inputRef = useRef<TextInput>(null);
 
-  // useWatch is a real subscription hook — reliable under the React Compiler,
-  // unlike methods.watch() whose call result can be memoised and go stale.
   const phoneNumber = useWatch({ control: methods.control, name: 'phoneNumber' }) as
-    | string
-    | undefined;
+    string | undefined;
   const isReady = (phoneNumber?.length ?? 0) === 10;
 
-  // Keep the latest submit handler in a ref so the auto-advance effect doesn't
-  // re-subscribe (and reset its timer) on every render.
+  // Native-synced keyboard height (UI thread). We translate ONLY the Continue
+  // button so it rides just above the keyboard — the rest of the screen is fixed
+  // and never resizes/pans (KeyboardProvider handles the window mode).
+  const { height: kbHeight } = useReanimatedKeyboardAnimation();
+  const buttonStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: -Math.max(Math.abs(kbHeight.value) - insets.bottom, 0) }],
+  }));
+
   const submitRef = useRef(onSubmit);
   useEffect(() => {
     submitRef.current = onSubmit;
   }, [onSubmit]);
-
-  // Guards against firing navigation twice (auto-advance + manual tap).
   const proceededRef = useRef(false);
 
-  // Auto-focus once the entrance animation has settled so the keyboard rise
-  // doesn't fight the card slide-up.
+  // Keyboard is up on arrival — saves a tap.
   useEffect(() => {
-    const t = setTimeout(() => inputRef.current?.focus(), 450);
+    const t = setTimeout(() => inputRef.current?.focus(), 350);
     return () => clearTimeout(t);
   }, []);
 
-  // Re-arm the trigger whenever the number becomes incomplete again.
   useEffect(() => {
     if (!isReady) proceededRef.current = false;
   }, [isReady]);
 
-  // Auto-advance to OTP a beat after a full 10-digit number is entered.
+  // Auto-advance once a full number is entered; the button stays the manual anchor.
   useEffect(() => {
     if (!isReady || isSubmitting || proceededRef.current) return;
     const t = setTimeout(() => {
@@ -73,7 +62,6 @@ export function PhoneScreen() {
     return () => clearTimeout(t);
   }, [isReady, isSubmitting]);
 
-  // Manual tap — still works (e.g. if auto-advance failed and left an API error).
   const handleContinue = useCallback(() => {
     if (isSubmitting) return;
     proceededRef.current = true;
@@ -82,66 +70,91 @@ export function PhoneScreen() {
   }, [isSubmitting]);
 
   return (
-    <View className="flex-1 bg-brand-hero">
-      <StatusBar style="light" />
+    <View className="flex-1 bg-white">
+      <StatusBar style="dark" />
 
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      <View
+        className="flex-1 px-6"
+        style={{
+          paddingTop: insets.top + theme.spacing.s,
+          paddingBottom: insets.bottom + theme.spacing.s,
+        }}
       >
-        <SafeAreaView edges={['top', 'left', 'right']} style={{ backgroundColor: theme.colors.brand.hero }}>
-          <PhoneHeader onHelpPress={() => {}} />
-        </SafeAreaView>
+        {/* Back */}
+        <TouchableOpacity
+          onPress={() => router.back()}
+          hitSlop={8}
+          className="w-11 h-11 -ml-2 items-center justify-center"
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+        >
+          <Text variant="heading3" color="primary">
+            ←
+          </Text>
+        </TouchableOpacity>
 
-        <View className="flex-1 bg-white rounded-t-3xl -mt-6 px-8 pt-8" style={theme.shadow.large}>
-          <ScrollView
-            className="flex-1"
-            contentContainerClassName="grow"
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-            bounces={false}
-          >
-            <Pressable onPress={Keyboard.dismiss} accessible={false} className="flex-1">
-              <Animated.View entering={FadeInUp.duration(500).delay(150)}>
-                <Text variant="heading2">What&apos;s your number?</Text>
-                <Text variant="body" color="secondary" className="mt-2 mb-8">
-                  We&apos;ll send a verification code to confirm it&apos;s you.
-                </Text>
+        <Animated.View entering={FadeInDown.duration(400)}>
+          <Image
+            source={WORDMARK}
+            className="mt-6"
+            style={{ width: 116, height: 24 }}
+            resizeMode="contain"
+            accessibilityLabel="Zaroorat"
+          />
+          <Text variant="heading2" className="mt-7">
+            Enter your mobile number
+          </Text>
+          <Text variant="body" color="secondary" className="mt-2">
+            We&rsquo;ll text a 6-digit code to verify it&rsquo;s you.
+          </Text>
+        </Animated.View>
 
-                <Form methods={methods}>
-                  <FormField name="phoneNumber">
-                    {({ value, onChange, onBlur, error }) => (
-                      <PhoneInput
-                        ref={inputRef}
-                        value={value}
-                        onChange={onChange}
-                        onBlur={onBlur}
-                        onCountryPress={() => setCountryPickerVisible(true)}
-                        error={error}
-                      />
-                    )}
-                  </FormField>
+        <Animated.View entering={FadeInDown.duration(400).delay(60)} className="mt-7">
+          <Form methods={methods}>
+            <FormField name="phoneNumber" hideError>
+              {({ value, onChange, onBlur, error }) => (
+                <>
+                  <PhoneInput
+                    ref={inputRef}
+                    value={value}
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    onCountryPress={() => setCountryPickerVisible(true)}
+                    error={error || apiError || undefined}
+                  />
+                  {error || apiError ? (
+                    <Text
+                      variant="bodySmall"
+                      weight="medium"
+                      color="error"
+                      className="mt-2"
+                      accessibilityRole="alert"
+                    >
+                      {error || apiError}
+                    </Text>
+                  ) : null}
+                </>
+              )}
+            </FormField>
+          </Form>
+        </Animated.View>
 
-                  <Terms />
-                </Form>
-              </Animated.View>
-            </Pressable>
-          </ScrollView>
+        {/* Spring — keeps the input in the thumb zone, pins the footer down. */}
+        <View className="flex-1" />
 
-          <Animated.View
-            entering={FadeInUp.duration(500).delay(250)}
-            className="pt-4 bg-white"
-            style={{ paddingBottom: insets.bottom + theme.spacing.m }}
-          >
-            <ContinueButton
-              onPress={handleContinue}
-              loading={isSubmitting}
-              active={isReady}
-              label="Continue"
-            />
-          </Animated.View>
-        </View>
-      </KeyboardAvoidingView>
+        {/* Terms stays fixed at the bottom; it's covered by the keyboard when open. */}
+        <Terms />
+
+        {/* Only the CTA rides up to sit just above the keyboard (native-synced). */}
+        <Animated.View style={buttonStyle}>
+          <ContinueButton
+            onPress={handleContinue}
+            loading={isSubmitting}
+            active={isReady}
+            label="Continue"
+          />
+        </Animated.View>
+      </View>
 
       <CountryPicker
         visible={countryPickerVisible}

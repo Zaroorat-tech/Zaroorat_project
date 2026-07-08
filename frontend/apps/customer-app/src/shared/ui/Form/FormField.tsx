@@ -14,9 +14,11 @@ interface FormFieldProps {
     error?: string;
   }) => React.ReactElement;
   containerStyle?: any;
+  /** Suppress the built-in error text when the caller renders its own. */
+  hideError?: boolean;
 }
 
-export function FormField({ name, rules, children, containerStyle }: FormFieldProps) {
+export function FormField({ name, rules, children, containerStyle, hideError }: FormFieldProps) {
   const { control } = useFormContext();
 
   return (
@@ -32,7 +34,7 @@ export function FormField({ name, rules, children, containerStyle }: FormFieldPr
             onBlur,
             error: error?.message,
           })}
-          {error?.message ? (
+          {!hideError && error?.message ? (
             <Text variant="caption" color="error" style={styles.errorText}>
               {error.message}
             </Text>

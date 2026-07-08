@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">75% </span>
+                <span class="strong">76.47% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>9/12</span>
+                <span class='fraction'>13/17</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">50% </span>
+                <span class="strong">66.66% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>3/6</span>
+                <span class='fraction'>4/6</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">60% </span>
+                <span class="strong">66.66% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>3/5</span>
+                <span class='fraction'>4/6</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">72.72% </span>
+                <span class="strong">76.47% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>8/11</span>
+                <span class='fraction'>13/17</span>
             </div>
         
             
@@ -154,12 +154,14 @@
 <a name='L89'></a><a href='#L89'>89</a>
 <a name='L90'></a><a href='#L90'>90</a>
 <a name='L91'></a><a href='#L91'>91</a>
-<a name='L92'></a><a href='#L92'>92</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L92'></a><a href='#L92'>92</a>
+<a name='L93'></a><a href='#L93'>93</a>
+<a name='L94'></a><a href='#L94'>94</a>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -180,28 +182,40 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">18x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">16x</span>
-<span class="cline-any cline-yes">16x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">16x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">18x</span>
+<span class="cline-any cline-yes">18x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">18x</span>
 <span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">16x</span>
+<span class="cline-any cline-yes">18x</span>
+<span class="cline-any cline-yes">18x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">18x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">18x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">16x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -265,10 +279,17 @@ interface PhoneInputProps {
   error?: string;
 }
 &nbsp;
+const BORDER_DEFAULT = '#E4E7EF';
+const BORDER_ERROR = '#DC2626';
+&nbsp;
+/** Group a raw digit string as `98765 43210` for readback while typing. */
+const group = (digits: string) =&gt;
+  digits.length &gt; 5 ? `${digits.slice(0, 5)} ${digits.slice(5)}` : digits;
+&nbsp;
 /**
- * Premium phone-number field: fixed country-code selector, divider and a
- * numeric-only 10-digit entry. Border animates on focus (Reanimated, UI thread).
- * Forwards its ref so the screen can auto-focus on mount.
+ * The focal element of the phone screen. White field, crisp 2px navy focus
+ * border, country chip + divider + large tabular digits. Stores raw digits;
+ * displays them grouped. Forwards its ref so the screen can auto-focus on mount.
  */
 export const PhoneInput = forwardRef&lt;TextInput, PhoneInputProps&gt;(function PhoneInput(
   { value, onChange, onBlur, onCountryPress, error },
@@ -278,48 +299,48 @@ export const PhoneInput = forwardRef&lt;TextInput, PhoneInputProps&gt;(function 
   const focus = useSharedValue(0);
 &nbsp;
   const handleChange = (text: string) =&gt; {
-    // Numeric only, hard-capped at 10 digits.
-    const digits = text.replace(/\D/g, '').slice(0, 10);
-    onChange(digits);
+    onChange(text.replace(/\D/g, '').slice(0, 10));
   };
 &nbsp;
-  const animatedBorder = useAnimatedStyle(() =&gt; ({
-    borderColor: interpolateColor(
-      focus.value,
-      [0, 1],
-      [error ? <span class="branch-0 cbranch-no" title="branch not covered" >theme.colors.error </span>: theme.colors.border.strong, theme.colors.brand.primary],
-    ),
-    borderWidth: withTiming(focus.value ? <span class="branch-0 cbranch-no" title="branch not covered" >2 </span>: 1.5, { duration: 150 }),
-  }));
+  const animatedBorder = useAnimatedStyle(() =&gt; {
+    <span class="missing-if-branch" title="if path not taken" >I</span>if (error) {
+<span class="cstat-no" title="statement not covered" >      return { borderColor: BORDER_ERROR, borderWidth: 2 };</span>
+    }
+    return {
+      borderColor: interpolateColor(focus.value, [0, 1], [BORDER_DEFAULT, theme.colors.brand.primary]),
+      borderWidth: withTiming(focus.value ? <span class="branch-0 cbranch-no" title="branch not covered" >2 </span>: 1.5, { duration: 150 }),
+    };
+  }, [error]);
 &nbsp;
   return (
     &lt;View className="w-full"&gt;
       &lt;Animated.View
-        className={`h-[60px] flex-row items-center rounded-2xl ${error ? <span class="branch-0 cbranch-no" title="branch not covered" >'bg-danger-light' </span>: 'bg-surface'}`}
+        className="h-[60px] flex-row items-center rounded-[14px] bg-white"
         style={animatedBorder}
       &gt;
         &lt;Pressable
-          className="h-full flex-row items-center gap-2 px-4"
+          className="h-full flex-row items-center gap-1.5 pl-5 pr-3.5"
           onPress={onCountryPress}
           accessibilityRole="button"
           accessibilityLabel={`Country code ${selectedCountry.dialCode}`}
         &gt;
-          &lt;Text variant="bodyLarge" weight="bold"&gt;{selectedCountry.dialCode}&lt;/Text&gt;
-          &lt;Text variant="caption" color="secondary" className="mt-0.5"&gt;▼&lt;/Text&gt;
+          &lt;Text variant="bodyLarge" weight="semibold" className="text-ink"&gt;{selectedCountry.dialCode}&lt;/Text&gt;
+          &lt;Text variant="caption" color="secondary" className="mt-0.5"&gt;▾&lt;/Text&gt;
         &lt;/Pressable&gt;
 &nbsp;
-        &lt;View className="w-px h-[55%] bg-line" /&gt;
+        &lt;View className="w-px h-6 bg-line" /&gt;
 &nbsp;
         &lt;TextInput
           ref={ref}
-          className="flex-1 h-full px-4 text-xl font-semibold tracking-[1px] text-ink"
-          placeholder="Enter mobile number"
+          testID="phone-input"
+          className="flex-1 h-full px-4 text-[21px] font-semibold tracking-[0.5px] text-ink"
+          placeholder="Mobile number"
           placeholderTextColor={theme.colors.text.tertiary}
           keyboardType="number-pad"
           inputMode="numeric"
           textContentType="telephoneNumber"
           autoComplete="tel"
-          value={value}
+          value={group(value)}
           onChangeText={handleChange}
           onFocus={<span class="fstat-no" title="function not covered" >()</span> =&gt; {
 <span class="cstat-no" title="statement not covered" >            focus.value = withTiming(1, { duration: 150 });</span>
@@ -328,7 +349,7 @@ export const PhoneInput = forwardRef&lt;TextInput, PhoneInputProps&gt;(function 
 <span class="cstat-no" title="statement not covered" >            focus.value = withTiming(0, { duration: 150 });</span>
 <span class="cstat-no" title="statement not covered" >            onBlur();</span>
           }}
-          maxLength={10}
+          maxLength={11}
           returnKeyType="done"
           selectionColor={theme.colors.brand.primary}
         /&gt;
@@ -343,7 +364,7 @@ export const PhoneInput = forwardRef&lt;TextInput, PhoneInputProps&gt;(function 
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-07-07T20:17:34.123Z
+                at 2026-07-07T20:37:54.510Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>
