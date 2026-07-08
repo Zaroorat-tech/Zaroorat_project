@@ -26,7 +26,7 @@ Conventions all 12 module schemas (see [04_Architecture/Microservices.md](../04_
 
 ## Schema Naming
 
-Each service owns one Postgres schema (or database, per [05_Database/Schema.md](Schema.md) deployment note) named after the service: `ride_service`, `pricing_service`, `payments_service`, etc. — matches [04_Architecture/Microservices.md](../04_Architecture/Microservices.md) service names with underscores.
+Each module owns one Postgres schema (one database at MVP under [ADR-010](../04_Architecture/ArchitectureDecisionRecord.md#adr-010-ship-as-a-modular-monolith-at-mvp-extractable-to-the-12-services-later); its own database on extraction, per [05_Database/Schema.md](Schema.md) deployment note) named after the service boundary: `ride_service`, `pricing_service`, `payments_service`, etc. — matches [04_Architecture/Microservices.md](../04_Architecture/Microservices.md) service names with underscores. The `_service` suffix is retained under the monolith so the ~79 schema references across the DB docs stay stable and extraction needs no rename. *(monolith wording 2026-07-09)*
 
 ## Index Naming
 
