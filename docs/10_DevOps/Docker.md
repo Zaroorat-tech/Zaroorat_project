@@ -4,6 +4,8 @@
 
 Container image conventions for the 12 backend services ([04_Architecture/Microservices.md](../04_Architecture/Microservices.md)) and the Admin console. Mobile apps (Customer/Driver) are not containerized — see [08_Frontend](../08_Frontend/) for their build process.
 
+> **MVP note (ADR-010) *(added 2026-07-09)*.** At MVP the 12 boundaries build into **one image** (the modular monolith — [../04_Architecture/ArchitectureDecisionRecord.md](../04_Architecture/ArchitectureDecisionRecord.md#adr-010-ship-as-a-modular-monolith-at-mvp-extractable-to-the-12-services-later)); the per-service image conventions here are the **extraction target**. The count and boundaries stand; separate images per service arrive as modules are extracted.
+
 ## Standard Backend Dockerfile Pattern
 
 ```dockerfile

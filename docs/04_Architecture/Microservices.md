@@ -4,6 +4,8 @@
 
 Maps [DDD.md](DDD.md) bounded contexts to deployable FastAPI services. Per [09_Backend](../09_Backend/) conventions, each service is an independently deployable Python/FastAPI application.
 
+> **MVP deployment superseded by ADR-010 *(added 2026-07-09)*.** The MVP ships as a **single modular-monolith deployable** ([ArchitectureDecisionRecord.md](ArchitectureDecisionRecord.md#adr-010-ship-as-a-modular-monolith-at-mvp-extractable-to-the-12-services-later)), not 12 deployed services. The 12 services below are retained **exactly as module boundaries** (`app/modules/<name>`, one schema each, `public.py` facades, transactional outbox) and are the **extraction target** — the count and boundaries stand; only the deployment topology changed. Sections below describing independent deploy / scaling / pipelines therefore read as the **target** shape, not what runs at MVP.
+
 ## Service List
 
 | Service | Bounded Context(s) | Key Responsibilities |
@@ -55,4 +57,4 @@ Maps to [10_DevOps/Docker.md](../10_DevOps/Docker.md) / [Kubernetes.md](../10_De
 
 ## MVP Deployment Note
 
-For Phase 1 (Srinagar MVP), all 12 services still ship as separately deployable units, but several may run at minimal replica count (1-2) given low initial load — the boundary exists from day one so that scaling later ([00_Project_Overview/Goals.md](../00_Project_Overview/Goals.md) NFR-8 horizontal scaling target) doesn't require a re-architecture, even though Phase 1 traffic doesn't demand it yet.
+> **Superseded by ADR-010 *(updated 2026-07-09)*.** For Phase 1 (Srinagar MVP) the 12 boundaries ship as **one deployable modular monolith**, *not* separately deployable units ([ArchitectureDecisionRecord.md](ArchitectureDecisionRecord.md#adr-010-ship-as-a-modular-monolith-at-mvp-extractable-to-the-12-services-later)). [CapacityModel.md](CapacityModel.md) sizes MVP well below where independent scaling matters. The boundaries still exist from day one — as modules (`public.py` facades, per-module schema ownership, transactional outbox) rather than services — so extraction to independently deployable, independently scalable services later ([00_Project_Overview/Goals.md](../00_Project_Overview/Goals.md) NFR-8 horizontal scaling target) is a *move, not a re-architecture*. The original per-service Phase-1 framing below is retained as the extraction target.

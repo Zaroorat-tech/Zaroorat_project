@@ -4,6 +4,8 @@
 
 Consolidated AWS service inventory for Zaroorat, referenced throughout [04_Architecture/DeploymentArchitecture.md](../04_Architecture/DeploymentArchitecture.md) and [10_DevOps](../10_DevOps/) — this document is the single list of "what AWS services are we actually using and why."
 
+> **MVP note (ADR-010) *(added 2026-07-09)*.** The EKS workload at MVP is the **single modular-monolith deployable** ([../04_Architecture/ArchitectureDecisionRecord.md](../04_Architecture/ArchitectureDecisionRecord.md#adr-010-ship-as-a-modular-monolith-at-mvp-extractable-to-the-12-services-later)), not 12 services; the managed-service inventory (RDS/ElastiCache/etc.) is unchanged. The 12-service framing is the **extraction target**.
+
 ## Region
 
 `ap-south-1` (Mumbai) — per [04_Architecture/ArchitectureDecisionRecord.md](../04_Architecture/ArchitectureDecisionRecord.md) ADR-005, the nearest fully-featured AWS region to Jammu & Kashmir. No region is truly close; this is the best available option, with the latency implication handled client-side (ADR-004) rather than assumed away.

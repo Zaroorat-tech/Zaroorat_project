@@ -4,6 +4,8 @@
 
 Chart structure for deploying the 12 services onto the Kubernetes cluster ([Kubernetes.md](Kubernetes.md)), used by [CI-CD.md](CI-CD.md)'s deploy stages.
 
+> **MVP note (ADR-010) *(added 2026-07-09)*.** At MVP one chart deploys **one release** (the modular monolith — [../04_Architecture/ArchitectureDecisionRecord.md](../04_Architecture/ArchitectureDecisionRecord.md#adr-010-ship-as-a-modular-monolith-at-mvp-extractable-to-the-12-services-later)); the parameterized per-service chart here is the **extraction target**. The count and boundaries stand.
+
 ## Chart Structure
 
 ```

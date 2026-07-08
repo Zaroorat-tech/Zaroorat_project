@@ -4,6 +4,8 @@
 
 How [Microservices.md](Microservices.md)'s 12 services and 3 frontends actually get deployed and run. Full infra tooling detail lives in [10_DevOps](../10_DevOps/) and [12_Deployment](../12_Deployment/); this document is the architectural view of deployment topology.
 
+> **MVP note (ADR-010) *(added 2026-07-09)*.** The MVP ships as a **single modular-monolith deployable** ([ArchitectureDecisionRecord.md](ArchitectureDecisionRecord.md#adr-010-ship-as-a-modular-monolith-at-mvp-extractable-to-the-12-services-later)); the multi-service topology here is the **extraction target**. The 12 boundaries are retained as modules — the count stands, the multi-deploy topology is deferred to when a module's scaling/cadence justifies extraction.
+
 > Revised 2026-07-03: topology updated for the geography-, location-, and support-service additions, PostGIS on RDS, Redis GEO on ElastiCache, and the outbox relay. See [Microservices.md](Microservices.md).
 
 ## Deployment Topology (Phase 1 — Srinagar MVP)

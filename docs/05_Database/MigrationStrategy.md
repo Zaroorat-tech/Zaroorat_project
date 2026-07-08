@@ -4,6 +4,8 @@
 
 How schema changes are made safely across 12 independently deployable services (see [04_Architecture/Microservices.md](../04_Architecture/Microservices.md)), each with its own Postgres schema.
 
+> **MVP note (ADR-010) *(added 2026-07-09)*.** At MVP the 12 schemas live in **one database owned by one modular-monolith deployable** ([../04_Architecture/ArchitectureDecisionRecord.md](../04_Architecture/ArchitectureDecisionRecord.md#adr-010-ship-as-a-modular-monolith-at-mvp-extractable-to-the-12-services-later)) with one Alembic history; **per-module schema ownership and the no cross-schema FK rule still hold**. The per-service, independently deployed migration framing here is the **extraction target**.
+
 ## Tooling
 
 Alembic (standard for FastAPI/SQLAlchemy stacks, matches [09_Backend](../09_Backend/) conventions). Each service owns its own Alembic migration history — migrations are never shared or run cross-service, consistent with the data-ownership rule in [04_Architecture/Microservices.md](../04_Architecture/Microservices.md).

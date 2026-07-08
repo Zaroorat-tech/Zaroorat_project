@@ -4,6 +4,8 @@
 
 Local development orchestration, mirroring the service topology in [04_Architecture/DeploymentArchitecture.md](../04_Architecture/DeploymentArchitecture.md) at small scale, using the images built per [Docker.md](Docker.md).
 
+> **MVP note (ADR-010) *(added 2026-07-09)*.** At MVP `docker compose up` brings up **one app container** (the modular monolith — [../04_Architecture/ArchitectureDecisionRecord.md](../04_Architecture/ArchitectureDecisionRecord.md#adr-010-ship-as-a-modular-monolith-at-mvp-extractable-to-the-12-services-later)) plus infra (Postgres, Redis); the per-service compose topology here is the **extraction target**. The count and boundaries stand.
+
 ## docker-compose.yml Structure (Representative)
 
 ```yaml

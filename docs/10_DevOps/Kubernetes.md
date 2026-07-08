@@ -4,6 +4,8 @@
 
 Cluster configuration for running the 12 services from [04_Architecture/Microservices.md](../04_Architecture/Microservices.md), provisioned via [Terraform.md](Terraform.md), packaged via [Helm.md](Helm.md), on the topology described in [04_Architecture/DeploymentArchitecture.md](../04_Architecture/DeploymentArchitecture.md).
 
+> **MVP note (ADR-010) *(added 2026-07-09)*.** At MVP the cluster runs **one Deployment** (the modular monolith — [../04_Architecture/ArchitectureDecisionRecord.md](../04_Architecture/ArchitectureDecisionRecord.md#adr-010-ship-as-a-modular-monolith-at-mvp-extractable-to-the-12-services-later)); the 12-Deployment topology here is the **extraction target**. The count and boundaries stand; per-service Deployments arrive as modules are extracted.
+
 ## Why Kubernetes
 
 Already justified in [04_Architecture/DeploymentArchitecture.md](../04_Architecture/DeploymentArchitecture.md) "Why Kubernetes, Not Simple VM/Container Hosting" — this document covers the concrete configuration, not the rationale.

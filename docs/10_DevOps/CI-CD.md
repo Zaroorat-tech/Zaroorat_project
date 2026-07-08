@@ -4,6 +4,8 @@
 
 Continuous integration and deployment pipeline, referenced throughout this docs tree ([05_Database/MigrationStrategy.md](../05_Database/MigrationStrategy.md), [09_Backend/CodingGuidelines.md](../09_Backend/CodingGuidelines.md), [Docker.md](Docker.md)) — this document is where those references resolve to a concrete pipeline.
 
+> **MVP note (ADR-010) *(added 2026-07-09)*.** At MVP there is **one pipeline for the one modular-monolith deployable** ([../04_Architecture/ArchitectureDecisionRecord.md](../04_Architecture/ArchitectureDecisionRecord.md#adr-010-ship-as-a-modular-monolith-at-mvp-extractable-to-the-12-services-later)); the per-service, path-triggered pipelines described here are the **extraction target**. The count and boundaries stand — per-module pipelines arrive as modules are extracted.
+
 ## Pipeline Stages (Every PR)
 
 ```

@@ -4,6 +4,8 @@
 
 The runbook for [05_Database/BackupStrategy.md](../05_Database/BackupStrategy.md)'s RPO/RTO targets — where that document defines the backup mechanics and targets, this document defines the actual recovery procedure and organizational response for the most severe infrastructure failure scenarios.
 
+> **MVP note (ADR-010) *(added 2026-07-09)*.** At MVP recovery redeploys **one modular-monolith release** ([../04_Architecture/ArchitectureDecisionRecord.md](../04_Architecture/ArchitectureDecisionRecord.md#adr-010-ship-as-a-modular-monolith-at-mvp-extractable-to-the-12-services-later)), not 12 services; steps that say "deploy all 12 services via Helm" are the **extraction-target** form. The count and boundaries stand.
+
 ## Disaster Scenarios Covered
 
 | Scenario | Recovery Approach |

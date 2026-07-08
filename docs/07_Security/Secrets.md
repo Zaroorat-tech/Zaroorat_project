@@ -4,6 +4,8 @@
 
 How credentials, API keys, and signing keys are stored and accessed across the 12 services in [04_Architecture/Microservices.md](../04_Architecture/Microservices.md).
 
+> **MVP note (ADR-010) *(added 2026-07-09)*.** At MVP one modular-monolith deployable ([../04_Architecture/ArchitectureDecisionRecord.md](../04_Architecture/ArchitectureDecisionRecord.md#adr-010-ship-as-a-modular-monolith-at-mvp-extractable-to-the-12-services-later)) loads the secret set; the per-service secret scoping described here is the **extraction target**. The inventory of secrets is unchanged.
+
 ## Secrets Inventory (Categories)
 
 | Category | Examples | Storage |

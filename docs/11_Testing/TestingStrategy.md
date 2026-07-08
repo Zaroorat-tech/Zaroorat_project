@@ -4,6 +4,8 @@
 
 Umbrella testing strategy, tying together [UnitTesting.md](UnitTesting.md), [IntegrationTesting.md](IntegrationTesting.md), [PerformanceTesting.md](PerformanceTesting.md), [LoadTesting.md](LoadTesting.md), and [SecurityTesting.md](SecurityTesting.md). Test coverage traces directly to [03_Requirements](../03_Requirements/) — every FR, NFR, AC, and ES has an identifiable home in this testing plan.
 
+> **MVP note (ADR-010) *(added 2026-07-09)*.** At MVP the 12 boundaries are modules in one deployable ([../04_Architecture/ArchitectureDecisionRecord.md](../04_Architecture/ArchitectureDecisionRecord.md#adr-010-ship-as-a-modular-monolith-at-mvp-extractable-to-the-12-services-later)), so cross-module calls are **in-process (`public.py`) not REST**, and events run through the in-process dispatcher — the consumer-contract concern below still applies and becomes the guardrail at extraction, when those seams turn into network calls.
+
 ## Testing Pyramid
 
 ```
